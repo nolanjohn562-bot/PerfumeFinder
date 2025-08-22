@@ -1,0 +1,460 @@
+import React, { useMemo, useState } from "react";
+
+// Single-file React app — drop into a Vite/Next/CRA project or run in this preview.
+// Clean Tailwind UI, no external APIs. Extend the catalog below as you like.
+
+const CATALOG = [
+  {
+    id: 1,
+    name: "Chanel No. 5 EDP",
+    brand: "Chanel",
+    tags: ["classic", "aldehydic", "floral", "powdery"],
+    vibe: ["elegant", "sophisticated"],
+    longevityHours: 10,
+    strength: "EDP",
+    priceUSD: 160,
+    notes: "Aldehydes, jasmine, rose, sandalwood. An iconic, timeless scent.",
+  },
+  {
+    id: 2,
+    name: "Dior J'adore EDP",
+    brand: "Dior",
+    tags: ["floral", "fruity", "feminine", "bright"],
+    vibe: ["fresh", "floral", "elegant"],
+    longevityHours: 8,
+    strength: "EDP",
+    priceUSD: 130,
+    notes: "Ylang-ylang, Damascena rose, jasmine grandiflorum. A luminous, sophisticated floral.",
+  },
+  {
+    id: 3,
+    name: "Yves Saint Laurent Black Opium",
+    brand: "Yves Saint Laurent",
+    tags: ["sweet", "coffee", "vanilla", "oriental"],
+    vibe: ["sweet", "warm", "seductive"],
+    longevityHours: 9,
+    strength: "EDP",
+    priceUSD: 115,
+    notes: "Coffee, vanilla, white flowers. A modern, addictive gourmand.",
+  },
+  {
+    id: 4,
+    name: "Lancôme La Vie Est Belle",
+    brand: "Lancôme",
+    tags: ["sweet", "gourmand", "iris", "patchouli"],
+    vibe: ["sweet", "elegant"],
+    longevityHours: 10,
+    strength: "EDP",
+    priceUSD: 125,
+    notes: "Iris, patchouli, gourmand accord. A joyful and feminine sweet scent.",
+  },
+  {
+    id: 5,
+    name: "Gucci Bloom EDP",
+    brand: "Gucci",
+    tags: ["floral", "tuberose", "jasmine", "creamy"],
+    vibe: ["floral", "rich"],
+    longevityHours: 7,
+    strength: "EDP",
+    priceUSD: 105,
+    notes: "Tuberose, jasmine sambac, Rangoon creeper. A rich, white floral garden.",
+  },
+  {
+    id: 6,
+    name: "Versace Bright Crystal EDT",
+    brand: "Versace",
+    tags: ["fresh", "floral", "fruity", "light"],
+    vibe: ["fresh", "out-of-the-shower", "light"],
+    longevityHours: 5,
+    strength: "EDT",
+    priceUSD: 70,
+    notes: "Yuzu, pomegranate, peony, magnolia. A sparkling, fresh and youthful floral.",
+  },
+  {
+    id: 7,
+    name: "Marc Jacobs Daisy EDT",
+    brand: "Marc Jacobs",
+    tags: ["fresh", "floral", "fruity", "playful"],
+    vibe: ["fresh", "floral"],
+    longevityHours: 6,
+    strength: "EDT",
+    priceUSD: 88,
+    notes: "Strawberry, violet leaves, jasmine, gardenia. A charming and whimsical floral.",
+  },
+  {
+    id: 8,
+    name: "Giorgio Armani Si EDP",
+    brand: "Giorgio Armani",
+    tags: ["fruity", "chypre", "vanilla", "sophisticated"],
+    vibe: ["sweet", "elegant"],
+    longevityHours: 9,
+    strength: "EDP",
+    priceUSD: 135,
+    notes: "Blackcurrant nectar, freesia, May rose, vanilla. A modern, sophisticated fruity chypre.",
+  },
+  {
+    id: 9,
+    name: "Maison Francis Kurkdjian Baccarat Rouge 540 EDP",
+    brand: "MFK",
+    tags: ["amber", "woody", "sweet", "saffron", "luxurious"],
+    vibe: ["sweet", "warm", "elegant"],
+    longevityHours: 12,
+    strength: "EDP",
+    priceUSD: 325,
+    notes: "Saffron, jasmine, amberwood, cedar. A unique, radiant, and intensely luxurious scent.",
+  },
+  {
+    id: 10,
+    name: "Tom Ford Black Orchid EDP",
+    brand: "Tom Ford",
+    tags: ["dark", "earthy", "spicy", "gourmand", "luxury"],
+    vibe: ["warm", "seductive", "oriental"],
+    longevityHours: 10,
+    strength: "EDP",
+    priceUSD: 195,
+    notes: "Black truffle, black orchid, patchouli, vanilla. A rich, dark, and opulent floral-oriental.",
+  },
+  {
+    id: 11,
+    name: "Dolce & Gabbana Light Blue",
+    brand: "Dolce & Gabbana",
+    tags: ["fresh", "citrus", "aquatic", "summer"],
+    vibe: ["fresh", "out-of-the-shower", "light"],
+    longevityHours: 6,
+    strength: "EDT",
+    priceUSD: 80,
+    notes: "Sicilian lemon, apple, cedarwood, musk. A refreshing, vibrant summer classic.",
+  },
+  {
+    id: 12,
+    name: "Ariana Grande Cloud EDP",
+    brand: "Ariana Grande",
+    tags: ["sweet", "gourmand", "musk", "airy"],
+    vibe: ["sweet", "light"],
+    longevityHours: 7,
+    strength: "EDP",
+    priceUSD: 65,
+    notes: "Lavender, pear, coconut, praline, vanilla orchid. A soft, sweet, and airy gourmand.",
+  },
+];
+
+const VIBES = [
+  { key: "fresh", label: "Fresh" },
+  { key: "out-of-the-shower", label: "Out of the shower (Clean)" },
+  { key: "sweet", label: "Sweet / Gourmand" },
+  { key: "floral", label: "Floral" },
+  { key: "warm", label: "Warm / Oriental" },
+  { key: "fruity", label: "Fruity" },
+  { key: "elegant", label: "Elegant / Sophisticated" },
+  { key: "seductive", label: "Seductive" },
+  { key: "light", label: "Light / Airy" },
+];
+
+export default function PerfumeFinder() {
+  const [selectedVibes, setSelectedVibes] = useState(["fresh"]);
+  const [maxPrice, setMaxPrice] = useState(150);
+  const [minLongevity, setMinLongevity] = useState(7);
+  const [search, setSearch] = useState("");
+  const [sortBy, setSortBy] = useState("score"); // score | price | longevity | name
+
+  const toggleVibe = (key) => {
+    setSelectedVibes((prev) =>
+      prev.includes(key) ? prev.filter((v) => v !== key) : [...prev, key]
+    );
+  };
+
+  const scoreItem = (item) => {
+    let score = 0;
+    // vibe match — weight 60
+    const vibeMatches = selectedVibes.filter((v) =>
+      (item.vibe || []).includes(v) || (item.tags || []).includes(v)
+    ).length;
+    score += vibeMatches * 30; // each vibe worth 30
+
+    // price suitability — weight 20 (more points if under budget)
+    if (item.priceUSD <= maxPrice) {
+      // cheap gets a small bonus
+      const priceHeadroom = Math.max(0, maxPrice - item.priceUSD);
+      score += 10 + Math.min(10, priceHeadroom / (maxPrice || 1) * 10);
+    }
+
+    // longevity match — weight 20
+    const lon = item.longevityHours || 0;
+    if (lon >= minLongevity) {
+      score += 10 + Math.min(10, (lon - minLongevity) * 2);
+    }
+
+    // tiny bonus if search term hits name/brand/notes
+    if (search.trim()) {
+      const q = search.toLowerCase();
+      if (
+        item.name.toLowerCase().includes(q) ||
+        item.brand.toLowerCase().includes(q) ||
+        (item.notes || "").toLowerCase().includes(q)
+      ) {
+        score += 8;
+      }
+    }
+
+    return Math.round(score);
+  };
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    let out = CATALOG.filter((it) => {
+      const vibeOk =
+        selectedVibes.length === 0 ||
+        selectedVibes.some((v) => (it.vibe || []).includes(v) || (it.tags || []).includes(v));
+      const priceOk = it.priceUSD <= maxPrice;
+      const longOk = it.longevityHours >= minLongevity;
+      const searchOk =
+        !q ||
+        it.name.toLowerCase().includes(q) ||
+        it.brand.toLowerCase().includes(q) ||
+        (it.notes || "").toLowerCase().includes(q);
+      return vibeOk && priceOk && longOk && searchOk;
+    });
+
+    return out
+      .map((it) => ({ ...it, _score: scoreItem(it) }))
+      .sort((a, b) => {
+        if (sortBy === "price") return a.priceUSD - b.priceUSD;
+        if (sortBy === "longevity") return b.longevityHours - a.longevityHours;
+        if (sortBy === "name") return a.name.localeCompare(b.name);
+        return b._score - a._score; // default by score
+      });
+  }, [selectedVibes, maxPrice, minLongevity, search, sortBy]);
+
+  const clearAll = () => {
+    setSelectedVibes([]);
+    setMaxPrice(200);
+    setMinLongevity(7);
+    setSearch("");
+    setSortBy("score");
+  };
+
+  const randomTopPick = () => {
+    const top = filtered.slice(0, 5);
+    if (!top.length) return null;
+    return top[Math.floor(Math.random() * top.length)];
+  };
+
+  const topPick = randomTopPick();
+
+  // Custom alert/message box function
+  const showMessageBox = (message) => {
+    const messageBoxElement = document.getElementById('customMessageBox');
+    const messageContentElement = document.getElementById('customMessageBoxContent');
+    const closeMessageBoxButton = document.getElementById('closeCustomMessageBox');
+
+    if (messageBoxElement && messageContentElement && closeMessageBoxButton) {
+      messageContentElement.innerText = message;
+      messageBoxElement.classList.remove('hidden');
+      closeMessageBoxButton.onclick = () => {
+        messageBoxElement.classList.add('hidden');
+      };
+    } else {
+        console.warn("Custom message box elements not found. Message would have been displayed: " + message);
+    }
+  };
+
+
+  return (
+    <div className="min-h-screen bg-neutral-50 text-neutral-900 font-inter">
+      <header className="sticky top-0 z-10 backdrop-blur border-b bg-white/70">
+        <div className="max-w-6xl mx-auto px-4 py-4 flex flex-col md:flex-row items-center gap-3">
+          <div className="text-2xl font-bold text-center md:text-left">Perfume Finder for Women</div>
+          <div className="text-sm text-neutral-600 text-center md:text-left">Pick your vibe → get perfume recommendations</div>
+        </div>
+      </header>
+
+      <main className="max-w-6xl mx-auto px-4 py-6 grid md:grid-cols-3 gap-6">
+        {/* Controls */}
+        <section className="md:col-span-1">
+          <div className="bg-white rounded-2xl shadow p-4 md:p-5 space-y-5">
+            <h2 className="text-lg font-semibold">Your preferences</h2>
+
+            <div>
+              <label className="block text-sm font-medium mb-2">Vibe</label>
+              <div className="flex flex-wrap gap-2">
+                {VIBES.map((v) => (
+                  <button
+                    key={v.key}
+                    onClick={() => toggleVibe(v.key)}
+                    className={`px-3 py-1.5 rounded-full border transition shadow-sm ${
+                      selectedVibes.includes(v.key)
+                        ? "bg-pink-600 text-white border-pink-600" // Feminine color for selected
+                        : "bg-white hover:bg-neutral-100 border-neutral-300"
+                    }`}
+                  >
+                    {v.label}
+                  </button>
+                ))}
+              </div>
+              <p className="text-xs text-neutral-500 mt-2">Tip: You can pick multiple vibes (e.g., Floral + Sweet).</p>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium mb-1">Max price (${maxPrice})</label>
+              <input
+                type="range"
+                min={15}
+                max={400}
+                step={5}
+                value={maxPrice}
+                onChange={(e) => setMaxPrice(Number(e.target.value))}
+                className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-pink-600" // Feminine accent color
+              />
+              <div className="text-xs text-neutral-600">Drag to set your budget.</div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium mb-1">Minimum longevity (hours): {minLongevity}h</label>
+              <input
+                type="range"
+                min={3}
+                max={12}
+                step={1}
+                value={minLongevity}
+                onChange={(e) => setMinLongevity(Number(e.target.value))}
+                className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-pink-600" // Feminine accent color
+              />
+              <div className="text-xs text-neutral-600">How long do you want it to last?</div>
+            </div>
+
+            <div className="space-y-2">
+              <label className="block text-sm font-medium">Search (name/brand/notes)</label>
+              <input
+                className="w-full rounded-xl border border-neutral-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-pink-600/20" // Feminine focus ring
+                placeholder="e.g., vanilla, Dior, tuberose"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+
+            <div className="flex gap-2 items-center">
+              <label className="text-sm font-medium">Sort by</label>
+              <select
+                className="rounded-xl border border-neutral-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-pink-600/20" // Feminine focus ring
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+              >
+                <option value="score">Best match</option>
+                <option value="price">Price (low → high)</option>
+                <option value="longevity">Longevity (high → low)</option>
+                <option value="name">Name (A → Z)</option>
+              </select>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-2 pt-2">
+              <button
+                onClick={clearAll}
+                className="px-4 py-2 rounded-xl border border-neutral-300 bg-white hover:bg-neutral-100 transition shadow-sm"
+              >
+                Clear Filters
+              </button>
+              <a
+                href="#recommendations"
+                className="px-4 py-2 rounded-xl bg-pink-600 text-white text-center hover:bg-pink-700 transition shadow-md" // Feminine button color
+              >
+                See Recommendations
+              </a>
+            </div>
+
+            {topPick && (
+              <div className="mt-4 p-4 rounded-xl border bg-gradient-to-br from-neutral-50 to-white shadow-sm">
+                <div className="text-sm text-neutral-600 mb-1">Random top pick</div>
+                <div className="font-semibold">{topPick.name}</div>
+                <div className="text-sm text-neutral-700">by {topPick.brand} — ${topPick.priceUSD} • {topPick.longevityHours}h</div>
+                <div className="text-xs text-neutral-600 mt-1">Refresh the page for another pick or tweak your filters.</div>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* Results */}
+        <section id="recommendations" className="md:col-span-2">
+          <div className="flex items-end justify-between mb-3">
+            <h2 className="text-lg font-semibold">Recommendations</h2>
+            <div className="text-sm text-neutral-600">{filtered.length} match{filtered.length === 1 ? "" : "es"}</div>
+          </div>
+
+          {filtered.length === 0 ? (
+            <div className="bg-white rounded-2xl shadow p-6 text-center text-neutral-600">
+              No matches yet. Try lowering minimum longevity or raising max price.
+            </div>
+          ) : (
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {filtered.map((it) => (
+                <article key={it.id} className="bg-white rounded-2xl shadow hover:shadow-md transition overflow-hidden border border-neutral-200">
+                  <div className="p-4 space-y-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <h3 className="font-semibold leading-tight">{it.name}</h3>
+                        <div className="text-sm text-neutral-600">{it.brand}</div>
+                      </div>
+                      <div className="text-right">
+                        <div className="font-semibold">${it.priceUSD}</div>
+                        <div className="text-xs text-neutral-600">{it.strength} • {it.longevityHours}h</div>
+                      </div>
+                    </div>
+
+                    <p className="text-sm text-neutral-700">{it.notes}</p>
+
+                    <div className="flex flex-wrap gap-1.5">
+                      {[...(it.vibe || []), ...(it.tags || [])]
+                        .slice(0, 6)
+                        .map((t, idx) => (
+                          <span key={idx} className="text-xs px-2 py-1 rounded-full bg-neutral-100 border border-neutral-200">{t}</span>
+                        ))}
+                    </div>
+
+                    <div className="pt-2 border-t text-xs text-neutral-600">
+                      Match score: <span className="font-semibold text-neutral-900">{scoreItem(it)}</span>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row gap-2 pt-2">
+                      <button
+                        onClick={() => showMessageBox(
+                            `Why it matches:\n• Vibe overlap: ${selectedVibes.filter(v => (it.vibe||[]).includes(v) || (it.tags||[]).includes(v)).join(', ') || '—'}\n• Under budget: ${it.priceUSD <= maxPrice ? 'Yes' : 'No'}\n• Longevity ≥ ${minLongevity}h: ${it.longevityHours >= minLongevity ? 'Yes' : 'No'}`
+                        )}
+                        className="px-3 py-1.5 rounded-xl border border-neutral-300 bg-white hover:bg-neutral-100 text-sm transition shadow-sm"
+                      >
+                        Why this pick
+                      </button>
+                      <button
+                        onClick={() => {
+                          navigator.clipboard.writeText(`${it.name} by ${it.brand}`)
+                            .then(() => showMessageBox("Perfume name copied to clipboard!"))
+                            .catch(err => showMessageBox("Failed to copy perfume name."));
+                        }}
+                        className="px-3 py-1.5 rounded-xl bg-pink-600 text-white text-sm hover:bg-pink-700 transition shadow-md" // Feminine button color
+                      >
+                        Copy name
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      </main>
+
+      <footer className="max-w-6xl mx-auto px-4 pb-10 pt-6 text-xs text-neutral-500">
+        <div>
+          ✨ Tip: Expand the catalog with your favorite scents. Each item supports
+          name, brand, tags, vibe, longevityHours, strength, priceUSD, notes.
+        </div>
+      </footer>
+
+      {/* Custom Message Box (hidden by default) */}
+      <div id="customMessageBox" className="fixed inset-0 bg-gray-600 bg-opacity-75 flex items-center justify-center hidden z-50">
+          <div className="bg-white p-6 rounded-xl shadow-xl max-w-sm w-full mx-4">
+              <p id="customMessageBoxContent" className="text-gray-800 text-center mb-4"></p>
+              <button id="closeCustomMessageBox" className="w-full px-4 py-2 rounded-xl bg-pink-600 text-white hover:bg-pink-700 transition">OK</button>
+          </div>
+      </div>
+    </div>
+  );
+}
